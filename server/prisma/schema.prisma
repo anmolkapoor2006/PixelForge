@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  images    Image[]
+  pdfs      PdfAsset[]
+}
+
+model Image {
+  id               Int      @id @default(autoincrement())
+  userId           Int?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalName     String
+  originalSize     Int
+  compressedSize   Int?
+  compressionLevel String   @default("medium")
+  filePath         String
+  processedPath    String?
+  processedSize    Int?
+  createdAt        DateTime @default(now())
+  edits            Edit[]
+}
+
+model PdfAsset {
+  id               Int      @id @default(autoincrement())
+  userId           Int?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalName     String
+  originalSize     Int
+  compressedSize   Int?
+  compressionLevel String   @default("medium")
+  filePath         String
+  processedPath    String?
+  pageCount        Int?
+  createdAt        DateTime @default(now())
+}
+
+model Edit {
+  id         Int      @id @default(autoincrement())
+  imageId    Int
+  image      Image    @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  editType   String
+  parameters String   // Changed from Json to String because SQLite doesn't natively support JSON type in Prisma
+  createdAt  DateTime @default(now())
+}
